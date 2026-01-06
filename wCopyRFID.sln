@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11222.15 d18.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "wCopyRFID", "wCopyRFID.csproj", "{04753555-44D3-78A0-A6FF-07763E3AE17B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{04753555-44D3-78A0-A6FF-07763E3AE17B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{04753555-44D3-78A0-A6FF-07763E3AE17B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{04753555-44D3-78A0-A6FF-07763E3AE17B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{04753555-44D3-78A0-A6FF-07763E3AE17B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C264B51C-3FDF-4D4F-A89B-EB2EF5384430}
+	EndGlobalSection
+EndGlobal
