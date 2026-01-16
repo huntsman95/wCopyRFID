@@ -13,6 +13,8 @@ namespace wCopyRFID.Services.Encoding
         /// <summary>
         /// Generates a 26-bit Wiegand string with parity bits from facility code and card number.
         /// Format: [Even Parity][Facility Code 8 bits][Card Number 16 bits][Odd Parity]
+        /// Even parity covers the first 13 bits (bits 0-12).
+        /// Odd parity covers the last 13 bits (bits 13-25).
         /// </summary>
         /// <param name="facilityCode">Facility code (0-255)</param>
         /// <param name="cardNumber">Card number (0-65535)</param>
@@ -36,19 +38,26 @@ namespace wCopyRFID.Services.Encoding
             string facilityBits = Convert.ToString(facilityCode, 2).PadLeft(RFIDConfiguration.Wiegand.FacilityCodeBits, '0');
             string cardBits = Convert.ToString(cardNumber, 2).PadLeft(RFIDConfiguration.Wiegand.CardNumberBits, '0');
 
-            // Even parity covers first 8 bits (facility code)
-            int evenParity = CalculateEvenParity(facilityBits);
-            
-            // Odd parity covers last 16 bits (card number)
-            int oddParity = CalculateOddParity(cardBits);
+            // Combine facility and card bits (without parity bits yet)
+            string dataWithoutParity = facilityBits + cardBits;
+
+            // Even parity covers first 13 bits: bit 0 (even parity) + bits 1-12 (facility + first 4 bits of card)
+            // We need to calculate parity for bits 1-12, then the even parity bit makes the total count even
+            string first12Bits = dataWithoutParity.Substring(0, 12);
+            int evenParity = CalculateEvenParity(first12Bits);
+
+            // Odd parity covers last 13 bits: bits 13-24 (last 12 bits of card) + bit 25 (odd parity)
+            // We need to calculate parity for bits 13-24, then the odd parity bit makes the total count odd
+            string last12Bits = dataWithoutParity.Substring(12, 12);
+            int oddParity = CalculateOddParity(last12Bits);
 
             return evenParity + facilityBits + cardBits + oddParity;
         }
 
         /// <summary>
         /// Validates 26-bit Wiegand data by checking parity bits.
-        /// Even parity covers first 8 bits (facility code).
-        /// Odd parity covers last 16 bits (card number).
+        /// Even parity covers first 13 bits (bits 0-12).
+        /// Odd parity covers last 13 bits (bits 13-25).
         /// </summary>
         /// <param name="wiegand26">26-bit Wiegand binary string</param>
         /// <returns>True if parity bits are valid</returns>
@@ -59,22 +68,21 @@ namespace wCopyRFID.Services.Encoding
 
             // Extract components
             // Bit 0: Even parity
-            // Bits 1-8: Facility code (8 bits)
-            // Bits 9-24: Card number (16 bits)
+            // Bits 1-12: First 12 data bits (8-bit facility code + first 4 bits of card number)
+            // Bits 13-24: Last 12 data bits (last 12 bits of card number)
             // Bit 25: Odd parity
-            int evenParity = wiegand26[0] - '0';
-            string facilityBits = wiegand26.Substring(1, RFIDConfiguration.Wiegand.FacilityCodeBits);
-            string cardBits = wiegand26.Substring(1 + RFIDConfiguration.Wiegand.FacilityCodeBits, 
-                                                  RFIDConfiguration.Wiegand.CardNumberBits);
-            int oddParity = wiegand26[RFIDConfiguration.Wiegand.Wiegand26Length - 1] - '0';
-
-            // Validate even parity (covers first 8 bits: facility code)
-            int calculatedEvenParity = CalculateEvenParity(facilityBits);
             
-            // Validate odd parity (covers last 16 bits: card number)
-            int calculatedOddParity = CalculateOddParity(cardBits);
+            // For even parity: count all 1s in bits 0-12, should be even
+            string first13Bits = wiegand26.Substring(0, 13);
+            int evenBitCount = first13Bits.Count(c => c == '1');
+            bool evenParityValid = (evenBitCount % 2 == 0);
+            
+            // For odd parity: count all 1s in bits 13-25, should be odd
+            string last13Bits = wiegand26.Substring(13, 13);
+            int oddBitCount = last13Bits.Count(c => c == '1');
+            bool oddParityValid = (oddBitCount % 2 == 1);
 
-            return evenParity == calculatedEvenParity && oddParity == calculatedOddParity;
+            return evenParityValid && oddParityValid;
         }
 
         /// <summary>
